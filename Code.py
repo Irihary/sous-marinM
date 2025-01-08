@@ -15,7 +15,7 @@ class Vaisseau : # Création de la classe Vaisseau
         self.missiles = 31
         self.miltraillettes = [[x+4, y+12], [x+11, y+12]] # Liste des coordonnées de chaque miltraillette du vaisseau
         self.canons = [[x+2, y+13], [x+13, y+13]]
-        self.jauge_de_vie = 100
+        self.vies = 3
         self.game_over = False
         self.vitesse = 5 # Le nombre de pyxel dont se déplace le vaisseau
 
@@ -76,6 +76,7 @@ class Vaisseau : # Création de la classe Vaisseau
         # Actualisation des coordonnées
         self.coordonnees[0] = self.coordonnees[0] + self.vitesse * self.direction[0]
         self.coordonnees[1] = self.coordonnees[1] + self.vitesse * self.direction[1]
+        
 
 
 
@@ -86,6 +87,26 @@ class Vaisseau : # Création de la classe Vaisseau
             sleep(13.3)
             pyxel.quit
         pyxel.blt(self.coordonnees[0], self.coordonnees[1], 0, 0, 8, 16, 16, 5) 
+        
+        
+        
+    def draw_vies(self):
+    #Dessine les cœurs représentant les vies restantes du vaisseau
+        for i in range(self.vies):
+            pyxel.blt(5 + i * 18, 5, 0, 32, 0, 16, 16, 0)  # Affiche un cœur pour chaque vie
+            if self.vies == 0:  # Vérifie si le joueur n'a plus de vies
+                pyxel.text(85, 100, "GAME OVER", pyxel.COLOR_RED)
+        
+        
+    
+        
+        
+        
+        
+    def perdre_vies(self):
+        # Réduit le nombre de vies lorsque le vaisseau est touché
+        if self.vies > 0:
+             self.vies -= 1
          
 
 class Alien :
@@ -113,9 +134,12 @@ class Game_on :
             self.new_game = False # Empêche la réinitialisation à chaque boucle
         if pyxel.btn(pyxel.KEY_UP) or pyxel.btn(pyxel.KEY_DOWN) or pyxel.btn(pyxel.KEY_RIGHT) or pyxel.btn(pyxel.KEY_LEFT) :
             self.vaisseau.mouvements_normaux()
+            self.vaisseau.perdre_vies()
 
     def draw(self):
         pyxel.cls(13)  # Clear the screen and fill it with a colour
         self.vaisseau.draw_vaisseau()
+        self.vaisseau.draw_vies()
+        
         
 Game_on(213, 213)  # Run the game
