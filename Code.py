@@ -112,6 +112,7 @@ class Vaisseau : # Création de la classe Vaisseau
          
     def draw_fond(self):
         #Dessine un fond étoilé dynamique
+        pyxel.cls(0) # fond en noir
         for i in range(100):  # Génère 100 étoiles aléatoires
             x = random.randint(0, pyxel.width - 1)
             y = random.randint(0, pyxel.height - 1)
