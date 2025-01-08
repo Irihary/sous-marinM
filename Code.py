@@ -108,6 +108,15 @@ class Vaisseau : # Création de la classe Vaisseau
         if self.vies > 0:
              self.vies -= 1
          
+         
+         
+    def draw_fond(self):
+        #Dessine un fond étoilé dynamique
+        for i in range(100):  # Génère 100 étoiles aléatoires
+            x = random.randint(0, pyxel.width - 1)
+            y = random.randint(0, pyxel.height - 1)
+            couleur = random.choice([7, 10, 12])  # Blanc, bleu clair, ou gris clair
+            pyxel.pset(x, y, couleur)  # Place un point (étoile) à la position (x, y)
 
 class Alien :
     def __init__(self):
@@ -140,6 +149,7 @@ class Game_on :
         pyxel.cls(13)  # Clear the screen and fill it with a colour
         self.vaisseau.draw_vaisseau()
         self.vaisseau.draw_vies()
+        self.vaisseau.draw_fond()
         
         
 Game_on(213, 213)  # Run the game
