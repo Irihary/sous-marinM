@@ -22,7 +22,10 @@ class Vaisseau:
 
     def tirer(self) :
         """Tire des missiles et/ou des balles ou capacités spéciales (à définir)."""
-        return None
+        if self.munitions > 0 :
+            if pyxel.btn(pyxel.KEY_SPACE) :
+                self.missiles = self.missiles - 1
+                
 
     def mouvements_normaux(self):
         """Gère les déplacements dans toutes les directions."""
