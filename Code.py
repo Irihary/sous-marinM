@@ -20,6 +20,10 @@ class Vaisseau:
         self.game_over = False  # Indique si le jeu est terminé
         self.vitesse = 5  # Vitesse de déplacement du vaisseau en pixels
 
+    def tirer(self) :
+        """Tire des missiles et/ou des balles ou capacités spéciales (à définir)."""
+        return None
+
     def mouvements_normaux(self):
         """Gère les déplacements dans toutes les directions."""
         self.direction = [0, 0]  # Réinitialise la direction
@@ -82,6 +86,8 @@ class Game_on:
     def __init__(self, l: int, h: int):
         self.new_game = True  # Indique si une nouvelle partie commence
         self.ecran = [l, h]  # Dimensions de l'écran
+        self.vaisseau = Vaisseau(self.ecran[0] // 2, self.ecran[1] * 3 // 4) #DÉPLACER DANS INIT # Crée un nouveau vaisseau
+
         pyxel.init(l, h, title="Sous-marin", fps=30, quit_key=pyxel.KEY_ESCAPE)  # Initialise la fenêtre
         pyxel.load("6.pyxres")  # Charge les ressources graphiques
         pyxel.run(self.update, self.draw)  # Lance la boucle principale du jeu
@@ -89,7 +95,6 @@ class Game_on:
     def update(self):
         """Mise à jour de la logique du jeu."""
         if self.new_game:  # Si c'est une nouvelle partie
-            self.vaisseau = Vaisseau(self.ecran[0] // 2, self.ecran[1] * 3 // 4)  # Crée un nouveau vaisseau
             self.new_game = False  # Désactive le statut de nouvelle partie
         self.vaisseau.mouvements_normaux()  # Met à jour les déplacements du vaisseau
         if pyxel.btnp(pyxel.KEY_SPACE):  # Si le joueur appuie sur la barre d'espace
