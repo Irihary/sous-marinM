@@ -6,7 +6,7 @@ import random
 # JUSQU'À L'AUTOMATISATION COMPLÈTE DE L'ÉCRAN, SUPPOSONS QUE LE NÔTRE FASSE TOUJOURS 213 x 213 PYXELS
 
 class Vaisseau:
-    """Classe représentant le vaisseau du joueur."""
+    """Classe concernant le vaisseau du joueur."""
 
     def __init__(self, x: int, y: int):
         # Initialise les attributs du vaisseau
@@ -47,22 +47,23 @@ class Vaisseau:
         """Dessine le vaisseau."""
         if self.game_over:  # Si le jeu est terminé
             pyxel.blt(self.coordonnees[0], self.coordonnees[1], 0, 0, 24, 16, 16, 5)  # Affiche l'image du vaisseau détruit
-            sleep(3)  # Pause de 3 secondes
-            pyxel.quit()  # Quitte le jeu
-        else:
+            sleep(3)
+        else :
             pyxel.blt(self.coordonnees[0], self.coordonnees[1], 0, 0, 8, 16, 16, 5)  # Affiche l'image normale du vaisseau
 
     def draw_vies(self):
         """Dessine les cœurs représentant les vies restantes."""
         for i in range(self.vies):  # Boucle pour dessiner un cœur par vie
             pyxel.blt(5 + i * 18, 5, 0, 32, 0, 16, 16, 0)  # Affiche un cœur en haut à gauche
-        if self.vies == 0:  # Si le joueur n'a plus de vies
+        if self.game_over :  # Si le joueur n'a plus de vies
             pyxel.text(85, 100, "GAME OVER", pyxel.COLOR_RED)  # Affiche "GAME OVER" au centre de l'écran
 
     def perdre_vies(self):
         """Réduit le nombre de vies si le vaisseau est touché."""
         if self.vies > 0:  # Vérifie qu'il reste des vies
             self.vies -= 1  # Réduit le nombre de vies de 1
+            if self.vies == 0 :
+                self.game_over = True
 
     def draw_fond(self):
         """Dessine un fond étoilé dynamique."""
@@ -89,7 +90,7 @@ class Game_on:
     def __init__(self, l: int, h: int):
         self.new_game = True  # Indique si une nouvelle partie commence
         self.ecran = [l, h]  # Dimensions de l'écran
-        self.vaisseau = Vaisseau(self.ecran[0] // 2, self.ecran[1] * 3 // 4) #DÉPLACER DANS INIT # Crée un nouveau vaisseau
+        self.vaisseau = Vaisseau(self.ecran[0] // 2, self.ecran[1] * 3 // 4)# Crée un nouveau vaisseau
 
         pyxel.init(l, h, title="Sous-marin", fps=30, quit_key=pyxel.KEY_ESCAPE)  # Initialise la fenêtre
         pyxel.load("6.pyxres")  # Charge les ressources graphiques
