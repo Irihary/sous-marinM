@@ -90,7 +90,6 @@ class Game_on:
         if self.new_game:  # Si c'est une nouvelle partie            
             self.new_game = False  # Désactive le statut de nouvelle partie
         self.vaisseau.mouvements_normaux()  # Met à jour les déplacements du vaisseau
-        self.vaisseau.munitions_miltraillettes()
         if pyxel.btnp(pyxel.KEY_V):# Si le joueur appuie sur la barre d'espace
             self.vaisseau.perdre_vies()  # Simule une collision pour tester la perte de vies
 
