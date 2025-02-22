@@ -67,6 +67,50 @@ class Vaisseau:
         if self.vies > 0:  # Vérifie qu'il reste des vies
             self.vies = self.vies - 1  # Réduit le nombre de vies de 1
 
+
+class Alien :
+    """Classe définissant les aliens"""
+    def __init__(self, x: int, y: int) : 
+        self.ecran = (x,y)
+        self.coeurs = 10
+        self.direction = [0,0]
+        self.vitesse = 0.36
+        self.coordonnees = [random.randint(5, x-16), random.randint(0, y) // 3]
+
+    def deplacements(self) :
+        """Gère les déplacements verticaux"""
+        choix = random.choice([-1, 0, 1])*3
+        self.direction = [choix, 1]
+        if 0 < (self.coordonnees[0] + self.vitesse * self.direction[0]) < self.ecran[0] - 16 :
+            self.coordonnees[0] = self.coordonnees[0] + self.vitesse * self.direction[0]
+        else :
+            self.coordonnees[0] = self.coordonnees[0] * (-1) + self.vitesse * self.direction[0]
+        self.coordonnees[1] = self.coordonnees[1] + self.vitesse * self.direction[1]
+        
+
+    def draw_alien(self) :
+        if self.coeurs > 0 :
+            pyxel.blt(self.coordonnees[0], self.coordonnees[1], 0, 16, 40, 16, 16, 5)
+        else :
+            pyxel.blt(self.coordonnees[0], self.coordonnees[1], 0, 0, 56, 16, 16, 5)
+
+    def perte_vies(self) :
+        self.coeurs = self.coeurs - 1
+
+
+class Game_on:
+    """Classe principale pour gérer le jeu."""
+    def __init__(self, l: int, h: int):
+        self.new_game = True  # Indique si une nouvelle partie commence
+        self.vaisseau = Vaisseau(l// 2, h * 3 // 4)  # Crée un nouveau vaisseau
+        self.ennemis = []
+        for _ in range(10) :
+            self.ennemis.append(Alien(l,h))
+
+        pyxel.init(l, h, title="Sous-marin?", fps=30, quit_key=pyxel.KEY_ESCAPE)  # Initialise la fenêtre
+        pyxel.load("6.pyxres")  # Charge les ressources graphiques
+        pyxel.run(self.update, self.draw)  # Lance la boucle principale du jeu
+
     def draw_fond(self):
         """Dessine un fond étoilé dynamique."""
         for _ in range(100):  # Génère 100 étoiles
@@ -75,23 +119,11 @@ class Vaisseau:
             couleur = random.choice([7, 10, 12])  # Couleur aléatoire parmi blanc, bleu clair, gris clair
             pyxel.pset(x, y, couleur)  # Place une étoile à la position (x, y)
 
-
-
-class Game_on:
-    """Classe principale pour gérer le jeu."""
-    def __init__(self, l: int, h: int):
-        self.new_game = True  # Indique si une nouvelle partie commence
-        self.vaisseau = Vaisseau(l// 2, h * 3 // 4)  # Crée un nouveau vaisseau
-
-        pyxel.init(l, h, title="Sous-marin?", fps=30, quit_key=pyxel.KEY_ESCAPE)  # Initialise la fenêtre
-        pyxel.load("6.pyxres")  # Charge les ressources graphiques
-        pyxel.run(self.update, self.draw)  # Lance la boucle principale du jeu
-
     def update(self):
         """Mise à jour de la logique du jeu."""
         if self.new_game:  # Si c'est une nouvelle partie            
             self.new_game = False  # Désactive le statut de nouvelle partie
-        
+            
         if pyxel.btnp(pyxel.KEY_V): 
             self.vaisseau.perdre_vies()  # Simule une collision pour tester la perte de vies
         self.vaisseau.mouvements_normaux()  # Met à jour les déplacements du vaisseau
@@ -99,9 +131,13 @@ class Game_on:
     def draw(self):
         """Dessine les éléments à l'écran."""
         pyxel.cls(0)  # Efface l'écran avec une couleur noire
-        self.vaisseau.draw_fond()
+        self.draw_fond()
         self.vaisseau.draw_vies() 
         self.vaisseau.draw_essence()
         self.vaisseau.draw_vaisseau()
+        for i in range(len(self.ennemis)) :
+            self.ennemis[i].draw_alien()
+            self.ennemis[i].deplacements()
+        
 
 Game_on(213, 213)  # Démarre le jeu avec une fenêtre de 213x213 pixels
