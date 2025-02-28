@@ -68,33 +68,41 @@ class Vaisseau:
         if self.vies > 0:  # Vérifie qu'il reste des vies
             self.vies = self.vies - 1  # Réduit le nombre de vies de 1
 
+class Balles :
+    """Gère tout type de balles et munitions"""
+    def __init__(self, vaisseau: Vaisseau) :
+        self.vaisseau = vaisseau
+        self.canons_externes = [[None,None], [None,None]]
+        self.canons_doubles = [[None,None], [None,None]]
+
     def draw_munitions(self) :
         """Dessine les balles et les missiles."""
         # LANCE-FLAMMES (canons externes)
         if pyxel.btn(pyxel.KEY_Q): 
-            canons = [[self.coordonnees[0] - 6, self.coordonnees[1] - 12], [self.coordonnees[0] + 5, self.coordonnees[1] - 12]]
-            pyxel.blt(canons[0][0], canons[0][1], 0, 0, 104, 16, 16, 5) # Lance-flammes côté gauche
-            pyxel.blt(canons[1][0], canons[1][1], 0, 0, 104, 16, 16, 5) # Lance-flammes côté droit
+            self.canons_externes = [[self.vaisseau.coordonnees[0] - 6, self.vaisseau.coordonnees[1] - 12], [self.vaisseau.coordonnees[0] + 5, self.vaisseau.coordonnees[1] - 12]]
+            pyxel.blt(self.canons_externes[0][0], self.canons_externes[0][1], 0, 0, 104, 16, 16, 5) # Lance-flammes côté gauche
+            pyxel.blt(self.canons_externes[1][0], self.canons_externes[1][1], 0, 0, 104, 16, 16, 5) # Lance-flammes côté droit
 
         # Missiles (Les deux canons)
         if pyxel.btn(pyxel.KEY_A) :
-            canons = [[self.coordonnees[0] - 1, self.coordonnees[1] - 10], [self.coordonnees[0] + 9, self.coordonnees[1] - 10]] 
+            self.canons_doubles = [[self.vaisseau.coordonnees[0] - 1, self.vaisseau.coordonnees[1] - 10], [self.vaisseau.coordonnees[0] + 9, self.vaisseau.coordonnees[1] - 10]] 
             # Missiles gauche-droite
             
-            pyxel.blt(canons[0][0], canons[0][1], 0, 8, 80, 8, 8, 5)
-            pyxel.blt(canons[1][0], canons[1][1], 0, 8, 80, 8, 8, 5)
+            pyxel.blt(self.canons_doubles[0][0], self.canons_doubles[0][1], 0, 8, 80, 8, 8, 5)
+            pyxel.blt(self.canons_doubles[1][0], self.canons_doubles[1][1], 0, 8, 80, 8, 8, 5)
             # Effets de lumière gauche-droite
-            pyxel.blt(canons[0][0] + 3, canons[0][1] + 7, 0, 56, 128, 3, 6, 5)
-            pyxel.blt(canons[0][0] + 2, canons[0][1] + 7, 0, 56, 128, -3, 8, 5)
+            pyxel.blt(self.canons_doubles[0][0] + 3, self.canons_doubles[0][1] + 7, 0, 56, 128, 3, 6, 5)
+            pyxel.blt(self.canons_doubles[0][0] + 2, self.canons_doubles[0][1] + 7, 0, 56, 128, -3, 8, 5)
 
-            pyxel.blt(canons[1][0] + 2, canons[1][1] + 7, 0, 56, 128, -3, 8, 5)
-            pyxel.blt(canons[1][0] + 3, canons[1][1] + 7, 0, 56, 128, 3, 6, 5)
+            pyxel.blt(self.canons_doubles[1][0] + 2, self.canons_doubles[1][1] + 7, 0, 56, 128, -3, 8, 5)
+            pyxel.blt(self.canons_doubles[1][0] + 3, self.canons_doubles[1][1] + 7, 0, 56, 128, 3, 6, 5)
             
             
 
 class Alien :
     """Classe définissant les aliens"""
     def __init__(self, x: int, y: int) : 
+        self.in_life = True
         self.ecran = (x,y)
         self.coeurs = 10
         self.direction = [0,0]
@@ -120,6 +128,8 @@ class Alien :
 
     def perte_vies(self) :
         self.coeurs = self.coeurs - 1
+        if self.coeurs < 0 :
+            self.in_life = False
        
 class Game_on:
     """Classe principale pour gérer le jeu."""
@@ -130,6 +140,7 @@ class Game_on:
         self.ennemis = []
         for _ in range(10) :
             self.ennemis.append(Alien(l,h))
+        self.balles = Balles(self.vaisseau)
 
         pyxel.init(l, h, title="Sous-marin?", fps=30, quit_key=pyxel.KEY_ESCAPE)  # Initialise la fenêtre
         pyxel.load("6.pyxres")  # Charge les ressources graphiques
@@ -144,7 +155,8 @@ class Game_on:
             pyxel.pset(x, y, couleur)  # Place une étoile à la position (x, y)
 
     def collision(self, vaisseau: Vaisseau, ennemi: Alien):
-        return (abs(vaisseau.coordonnees[0] - ennemi.coordonnees[0]) < 10) and (abs(vaisseau.coordonnees[1] - ennemi.coordonnees[1]) < 9)
+        if ennemi.in_life == True :
+            return (abs(vaisseau.coordonnees[0] - ennemi.coordonnees[0]) < 10) and (abs(vaisseau.coordonnees[1] - ennemi.coordonnees[1]) < 9)
 
     def update(self):
         """Mise à jour de la logique du jeu."""
@@ -154,11 +166,10 @@ class Game_on:
         if pyxel.btnp(pyxel.KEY_V): 
             self.vaisseau.perdre_vies()  # Simule une collision pour tester la perte de vie
                 
-
         for i in range(len(self.ennemis)):
             self.ennemis[i].deplacements()
             if self.collision(self.vaisseau, self.ennemis[i]):
-                self.vaisseau.score += 1
+                self.vaisseau.score = (self.vaisseau.score + 1)
                 self.ennemis[i].perte_vies()
                 
         self.vaisseau.mouvements_normaux()  # Met à jour les déplacements du vaisseau
@@ -170,9 +181,9 @@ class Game_on:
         self.vaisseau.draw_vies() 
         self.vaisseau.draw_essence()
         self.vaisseau.draw_vaisseau()
-        self.vaisseau.draw_munitions()
         for i in range(len(self.ennemis)) :
             self.ennemis[i].draw_alien()
+        self.balles.draw_munitions()
         
 
 Game_on(213, 213)  # Démarre le jeu avec une fenêtre de 213x213 pixels
