@@ -11,15 +11,15 @@ class Vaisseau:
         """Initialise les attributs du vaisseau
         x, abscisse du vaisseau
         y, ordonnée du vaisseau"""
+        self.score = 0
+
         self.ecran = (x*2, y * 4//3)
         self.coordonnees = [x, y]  # Position du vaisseau
         self.direction = [0, 0]  # Direction actuelle (x, y)
         self.vitesse = 2.69  # Vitesse de déplacement du vaisseau en pixels
 
-        self.munitions = 69  # Nombre de munitions restantes
-        self.missiles = 31  # Nombre de missiles disponibles
-        self.miltraillettes = [[x + 4, y + 12], [x + 11, y + 12]]  # Positions des mitraillettes
-        self.canons = [[x + 2, y + 13], [x + 13, y + 13]]  # Positions des canons
+        #self.munitions = 69  # Nombre de munitions restantes
+        #self.missiles = 31  # Nombre de missiles disponibles
 
         self.vies = 3  # Nombre de vies du vaisseau
 
@@ -43,6 +43,7 @@ class Vaisseau:
 
     def draw_vaisseau(self):
         """Dessine le vaisseau."""
+        pyxel.text(2, self.ecran[1] - 16, f"Score : {self.score}",7)
         if self.vies == 0 : 
             sleep(2.6)
             self.vies = -1
@@ -67,6 +68,29 @@ class Vaisseau:
         if self.vies > 0:  # Vérifie qu'il reste des vies
             self.vies = self.vies - 1  # Réduit le nombre de vies de 1
 
+    def draw_munitions(self) :
+        """Dessine les balles et les missiles."""
+        # LANCE-FLAMMES (canons externes)
+        if pyxel.btn(pyxel.KEY_Q): 
+            canons = [[self.coordonnees[0] - 6, self.coordonnees[1] - 12], [self.coordonnees[0] + 5, self.coordonnees[1] - 12]]
+            pyxel.blt(canons[0][0], canons[0][1], 0, 0, 104, 16, 16, 5) # Lance-flammes côté gauche
+            pyxel.blt(canons[1][0], canons[1][1], 0, 0, 104, 16, 16, 5) # Lance-flammes côté droit
+
+        # Missiles (Les deux canons)
+        if pyxel.btn(pyxel.KEY_A) :
+            canons = [[self.coordonnees[0] - 1, self.coordonnees[1] - 10], [self.coordonnees[0] + 9, self.coordonnees[1] - 10]] 
+            # Missiles gauche-droite
+            
+            pyxel.blt(canons[0][0], canons[0][1], 0, 8, 80, 8, 8, 5)
+            pyxel.blt(canons[1][0], canons[1][1], 0, 8, 80, 8, 8, 5)
+            # Effets de lumière gauche-droite
+            pyxel.blt(canons[0][0] + 3, canons[0][1] + 7, 0, 56, 128, 3, 6, 5)
+            pyxel.blt(canons[0][0] + 2, canons[0][1] + 7, 0, 56, 128, -3, 8, 5)
+
+            pyxel.blt(canons[1][0] + 2, canons[1][1] + 7, 0, 56, 128, -3, 8, 5)
+            pyxel.blt(canons[1][0] + 3, canons[1][1] + 7, 0, 56, 128, 3, 6, 5)
+            
+            
 
 class Alien :
     """Classe définissant les aliens"""
@@ -96,11 +120,11 @@ class Alien :
 
     def perte_vies(self) :
         self.coeurs = self.coeurs - 1
-
-
+       
 class Game_on:
     """Classe principale pour gérer le jeu."""
     def __init__(self, l: int, h: int):
+        self.lh = (l, h)
         self.new_game = True  # Indique si une nouvelle partie commence
         self.vaisseau = Vaisseau(l// 2, h * 3 // 4)  # Crée un nouveau vaisseau
         self.ennemis = []
@@ -126,6 +150,14 @@ class Game_on:
             
         if pyxel.btnp(pyxel.KEY_V): 
             self.vaisseau.perdre_vies()  # Simule une collision pour tester la perte de vies
+            for j in range(3) :
+                self.ennemis[j].perte_vies()
+
+        # Collision
+        for i in range(len(self.ennemis)) :
+            if self.vaisseau.coordonnees[0] == self.ennemis[i].coordonnees[0] :
+                self.vaisseau.score += 1
+                self.ennemis[i] = Alien(l,h)
         self.vaisseau.mouvements_normaux()  # Met à jour les déplacements du vaisseau
 
     def draw(self):
@@ -135,6 +167,7 @@ class Game_on:
         self.vaisseau.draw_vies() 
         self.vaisseau.draw_essence()
         self.vaisseau.draw_vaisseau()
+        self.vaisseau.draw_munitions()
         for i in range(len(self.ennemis)) :
             self.ennemis[i].draw_alien()
             self.ennemis[i].deplacements()
