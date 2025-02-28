@@ -23,8 +23,6 @@ class Vaisseau:
 
         self.vies = 3  # Nombre de vies du vaisseau
 
-        self.essence = 5000 # Réserve d'essence disponible, en litres
-
     def mouvements_normaux(self):
         """Gère les déplacements dans toutes les directions."""
         self.direction = [0,0]
@@ -52,11 +50,6 @@ class Vaisseau:
             pyxel.text(85, 100, "GAME OVER", pyxel.COLOR_RED)
         else :
             pyxel.blt(self.coordonnees[0], self.coordonnees[1], 0, 0, 8, 16, 16, 5)  # Affiche l'image normale du vaisseau
-
-    def draw_essence(self) :
-        """Affiche le nombre d'aliens d'essence disponible"""
-        for i in range(self.essence //1000) :
-            pyxel.blt(i*10, 200, 0, 0, 40, 16, 16, 5)
 
     def draw_vies(self):
         """Dessine les cœurs représentant les vies restantes."""
@@ -179,7 +172,6 @@ class Game_on:
         pyxel.cls(0)  # Efface l'écran avec une couleur noire
         self.draw_fond()
         self.vaisseau.draw_vies() 
-        self.vaisseau.draw_essence()
         self.vaisseau.draw_vaisseau()
         for i in range(len(self.ennemis)) :
             self.ennemis[i].draw_alien()
