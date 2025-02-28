@@ -143,21 +143,24 @@ class Game_on:
             couleur = random.choice([7, 10, 12])  # Couleur aléatoire parmi blanc, bleu clair, gris clair
             pyxel.pset(x, y, couleur)  # Place une étoile à la position (x, y)
 
+    def collision(self, vaisseau: Vaisseau, ennemi: Alien):
+        return (abs(vaisseau.coordonnees[0] - ennemi.coordonnees[0]) < 10) and (abs(vaisseau.coordonnees[1] - ennemi.coordonnees[1]) < 9)
+
     def update(self):
         """Mise à jour de la logique du jeu."""
         if self.new_game:  # Si c'est une nouvelle partie            
             self.new_game = False  # Désactive le statut de nouvelle partie
             
         if pyxel.btnp(pyxel.KEY_V): 
-            self.vaisseau.perdre_vies()  # Simule une collision pour tester la perte de vies
-            for j in range(3) :
-                self.ennemis[j].perte_vies()
+            self.vaisseau.perdre_vies()  # Simule une collision pour tester la perte de vie
+                
 
-        # Collision
-        for i in range(len(self.ennemis)) :
-            if self.vaisseau.coordonnees[0] == self.ennemis[i].coordonnees[0] :
+        for i in range(len(self.ennemis)):
+            self.ennemis[i].deplacements()
+            if self.collision(self.vaisseau, self.ennemis[i]):
                 self.vaisseau.score += 1
-                self.ennemis[i] = Alien(l,h)
+                self.ennemis[i].perte_vies()
+                
         self.vaisseau.mouvements_normaux()  # Met à jour les déplacements du vaisseau
 
     def draw(self):
@@ -170,7 +173,6 @@ class Game_on:
         self.vaisseau.draw_munitions()
         for i in range(len(self.ennemis)) :
             self.ennemis[i].draw_alien()
-            self.ennemis[i].deplacements()
         
 
 Game_on(213, 213)  # Démarre le jeu avec une fenêtre de 213x213 pixels
