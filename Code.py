@@ -62,36 +62,100 @@ class Vaisseau:
         if self.vies > 0:  # Vérifie qu'il reste des vies
             self.vies = self.vies - 1  # Réduit le nombre de vies de 1
 
-class Balles :
-    """Gère tout type de balles et munitions"""
-    def __init__(self, vaisseau: Vaisseau) :
+class File :
+    """Crée des files, structures en FIFO"""
+    def __init__(self) :
+        """Crée une file vide"""
+        self.__content = []
+
+    def is_empty(self) -> bool :
+        """Teste si une file est vide"""
+        return len(self.__content) == 0
+    
+    def enqueue(self, elt) :
+        """Ajoute un élément dans une pile"""
+        self.__content.append(elt)
+
+    def defile(self) :
+        """Défile le premier élément de la file"""
+        if not self.is_empty() :
+            valeur = self.__content[0]
+            del self.__content[0]
+            return valeur
+        else :
+            raise ValueError("La pile est vide")
+        
+    def tete(self) :
+        """Renvoie le premier élément de la file"""
+        if not self.is_empty() :
+            return self.__content[0]
+        else :
+            return ValueError("La pile est vide")
+        
+    def fin(self) :
+        """Renvoie le dernier élément de la file"""
+        if not self.is_empty() :
+            return self.__content[-1]
+        else : 
+            return ValueError("La pile est vide")
+
+class Balles:
+    """Gère les balles du vaisseau du joueur"""
+    def __init__(self, vaisseau: Vaisseau):
         self.vaisseau = vaisseau
-        self.canons_externes = [[None,None], [None,None]]
-        self.canons_doubles = [[None,None], [None,None]]
+        self.canons_externes = File()
+        self.canons_doubles = File()
+        self.vitesse = 3
 
-    def draw_munitions(self) :
-        """Dessine les balles et les missiles."""
-        # LANCE-FLAMMES (canons externes)
-        if pyxel.btn(pyxel.KEY_Q): 
-            self.canons_externes = [[self.vaisseau.coordonnees[0] - 6, self.vaisseau.coordonnees[1] - 12], [self.vaisseau.coordonnees[0] + 5, self.vaisseau.coordonnees[1] - 12]]
-            pyxel.blt(self.canons_externes[0][0], self.canons_externes[0][1], 0, 0, 104, 16, 16, 5) # Lance-flammes côté gauche
-            pyxel.blt(self.canons_externes[1][0], self.canons_externes[1][1], 0, 0, 104, 16, 16, 5) # Lance-flammes côté droit
+    def tirer(self):
+        """Ajoute de nouveaux projectiles à la file pour les canons externes et doubles."""
+        if pyxel.btnp(pyxel.KEY_Q):
+            self.canons_externes.enqueue([self.vaisseau.coordonnees[0] - 6, self.vaisseau.coordonnees[1] - 12])
+            self.canons_externes.enqueue([self.vaisseau.coordonnees[0] + 5, self.vaisseau.coordonnees[1] - 12])
+        if pyxel.btnp(pyxel.KEY_A):
+            self.canons_doubles.enqueue([self.vaisseau.coordonnees[0] - 1, self.vaisseau.coordonnees[1] - 10])
+            self.canons_doubles.enqueue([self.vaisseau.coordonnees[0] + 9, self.vaisseau.coordonnees[1] - 10])
 
-        # Missiles (Les deux canons)
-        if pyxel.btn(pyxel.KEY_A) :
-            self.canons_doubles = [[self.vaisseau.coordonnees[0] - 1, self.vaisseau.coordonnees[1] - 10], [self.vaisseau.coordonnees[0] + 9, self.vaisseau.coordonnees[1] - 10]] 
-            # Missiles gauche-droite
-            
-            pyxel.blt(self.canons_doubles[0][0], self.canons_doubles[0][1], 0, 8, 80, 8, 8, 5)
-            pyxel.blt(self.canons_doubles[1][0], self.canons_doubles[1][1], 0, 8, 80, 8, 8, 5)
-            # Effets de lumière gauche-droite
-            pyxel.blt(self.canons_doubles[0][0] + 3, self.canons_doubles[0][1] + 7, 0, 56, 128, 3, 6, 5)
-            pyxel.blt(self.canons_doubles[0][0] + 2, self.canons_doubles[0][1] + 7, 0, 56, 128, -3, 8, 5)
+    def update(self):
+        """Met à jour la position de tous les projectiles dans la file pour les canons externes et doubles."""
+        # Met à jour les positions des projectiles dans canons_externes
+        temp_externes = File()
+        while not self.canons_externes.is_empty():
+            projectile = self.canons_externes.defile()
+            projectile[1] -= self.vitesse  # Déplace les projectiles vers le haut
+            if projectile[1] > 0:  # Vérifie si le projectile est toujours dans l'écran
+                temp_externes.enqueue(projectile)
+        self.canons_externes = temp_externes
 
-            pyxel.blt(self.canons_doubles[1][0] + 2, self.canons_doubles[1][1] + 7, 0, 56, 128, -3, 8, 5)
-            pyxel.blt(self.canons_doubles[1][0] + 3, self.canons_doubles[1][1] + 7, 0, 56, 128, 3, 6, 5)
-            
-            
+        # Met à jour les positions des projectiles dans canons_doubles
+        temp_doubles = File()
+        while not self.canons_doubles.is_empty():
+            projectile = self.canons_doubles.defile()
+            projectile[1] -= self.vitesse  # Déplace les projectiles vers le haut
+            if projectile[1] > 0:  # Vérifie si le projectile est toujours dans l'écran
+                temp_doubles.enqueue(projectile)
+        self.canons_doubles = temp_doubles
+
+    def draw_munitions(self):
+        """Dessine les balles pour les canons externes et doubles."""
+        # Dessine les projectiles dans canons_externes
+        temp_externes = File()
+        while not self.canons_externes.is_empty():
+            projectile = self.canons_externes.defile()
+            pyxel.blt(projectile[0], projectile[1], 0, 0, 104, 16, 16, 5)
+            temp_externes.enqueue(projectile)
+        self.canons_externes = temp_externes
+
+        # Dessine les projectiles dans canons_doubles
+        temp_doubles = File()
+        while not self.canons_doubles.is_empty():
+            projectile = self.canons_doubles.defile()
+            pyxel.blt(projectile[0], projectile[1], 0, 8, 80, 8, 8, 5)
+            pyxel.blt(projectile[0] + 3, projectile[1] + 7, 0, 56, 128, 3, 6, 5)
+            pyxel.blt(projectile[0] + 2, projectile[1] + 7, 0, 56, 128, -3, 8, 5)
+            temp_doubles.enqueue(projectile)
+        self.canons_doubles = temp_doubles
+
 
 class Alien :
     """Classe définissant les aliens"""
@@ -111,7 +175,7 @@ class Alien :
             self.coordonnees[0] = self.coordonnees[0] + self.vitesse * self.direction[0]
         else :
             self.coordonnees[0] = self.coordonnees[0] * (-1) + self.vitesse * self.direction[0]
-        self.coordonnees[1] = self.coordonnees[1] + self.vitesse * self.direction[1]
+        self.coordonnees[1] = self.coordonnees[1] + self.vitesse
         
 
     def draw_alien(self) :
@@ -157,6 +221,9 @@ class Game_on:
         if self.new_game:  # Si c'est une nouvelle partie            
             self.new_game = False  # Désactive le statut de nouvelle partie
             
+        self.balles.tirer()
+        self.balles.update()
+
         if pyxel.btnp(pyxel.KEY_V): 
             self.vaisseau.perdre_vies()  # Simule une collision pour tester la perte de vie
                 
@@ -165,7 +232,6 @@ class Game_on:
             if self.collision(self.vaisseau, self.ennemis[i]):
                 self.vaisseau.score = (self.vaisseau.score + 1)
                 self.ennemis[i].perte_vies()
-                
         self.vaisseau.mouvements_normaux()  # Met à jour les déplacements du vaisseau
 
     def draw(self):
