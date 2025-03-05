@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 from time import sleep
 import pyxel 
 import random
@@ -148,7 +149,7 @@ class Game_on:
             pyxel.pset(x, y, couleur)  # Place une étoile à la position (x, y)
 
     def collision(self, vaisseau: Vaisseau, ennemi: Alien):
-        if ennemi.in_life == True :
+        if ennemi.in_life == True and vaisseau.vies > 0 :
             return (abs(vaisseau.coordonnees[0] - ennemi.coordonnees[0]) < 10) and (abs(vaisseau.coordonnees[1] - ennemi.coordonnees[1]) < 9)
 
     def update(self):
