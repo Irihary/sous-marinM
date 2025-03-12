@@ -212,45 +212,43 @@ class Alien :
             self.in_life = False
        
 class Vague :
-    """Cree differentres vagues d'ennemis"""
+    """Cree differentes vagues d'ennemis"""
     def __init__(self, level: int) :
         self.niveau = level
 
 class Game_on:
-    """Classe principale pour gérer le jeu."""
-    def __init__(self, l: int, h: int):
+    def __init__(self, l: int, h: int) -> None:
         self.lh = (l, h)
-        self.new_game = True 
+        self.new_game = True
+        self.game_state = "menu"  # Ajout de l'état initial du jeu
+        self.menu_options = ["Jouer", "Aide", "Quitter"]
+        self.menu_index = 0
+        self.game_over_options = ["Rejouer", "Quitter"]
+        self.game_over_index = 0
 
-        self.vaisseau = Vaisseau(l // 2, h * 3 // 4)  # Crée un nouveau vaisseau
-        self.ennemis = []
-        for _ in range(10):
-            self.ennemis.append(Alien(l, h))
-
+        self.vaisseau = Vaisseau(l // 2, h * 3 // 4)
+        self.ennemis = [Alien(l, h) for _ in range(10)]
         self.balles = Balles(self.vaisseau)
 
-        pyxel.init(l, h, title="Sous-marin?", fps=30, quit_key=pyxel.KEY_ESCAPE)  # Initialise la fenêtre
-        pyxel.load("6.pyxres")  # Charge les ressources graphiques
-        pyxel.run(self.update, self.draw)  # Lance la boucle principale du jeu
+        pyxel.init(l, h, title="Sous-marin?", fps=30, quit_key=pyxel.KEY_ESCAPE)
+        pyxel.load("6.pyxres")
+        pyxel.run(self.update, self.draw)
 
-    def draw_fond(self) -> None :
-        """Dessine un fond étoilé dynamique."""
-        for _ in range(100):  # Génère 100 étoiles
-            x = random.randint(0, pyxel.width - 1)  # Position x aléatoire
-            y = random.randint(0, pyxel.height - 1)  # Position y aléatoire
-            couleur = random.choice([7, 10, 12])  # Couleur aléatoire parmi blanc, bleu clair, gris clair
-            pyxel.pset(x, y, couleur)  # Place une étoile à la position (x, y)
+    def draw_fond(self) -> None:
+        pyxel.cls(0)
+        for _ in range(100):
+            x = random.randint(0, pyxel.width - 1)
+            y = random.randint(0, pyxel.height - 1)
+            couleur = random.choice([7, 10, 12])
+            pyxel.pset(x, y, couleur)
 
-    def collision(self, vaisseau: Vaisseau, ennemi: Alien) -> bool :
-        """Vérifie les collisions possibles entre un alien et un vaisseau."""
-        # Verifie la collision physique entre un alien et le vaisseau
-        if not ennemi.in_touch and (ennemi.in_life and vaisseau.in_life) :
-            if (abs(vaisseau.coordonnees[0] - ennemi.coordonnees[0]) < 10) and (abs(vaisseau.coordonnees[1] - ennemi.coordonnees[1]) < 9) :
+    def collision(self, vaisseau: Vaisseau, ennemi: Alien) -> bool:
+        if not ennemi.in_touch and (ennemi.in_life and vaisseau.in_life):
+            if (abs(vaisseau.coordonnees[0] - ennemi.coordonnees[0]) < 10) and (abs(vaisseau.coordonnees[1] - ennemi.coordonnees[1]) < 9):
                 ennemi.in_touch = True
                 vaisseau.justtouched = True
                 return True
-                
-        # Vérifie la collision entre les balles et l'alien
+
         temp_externes = File()
         while not self.balles.canons_externes.is_empty():
             projectile = self.balles.canons_externes.defile()
@@ -271,16 +269,33 @@ class Game_on:
 
         return False
 
-    def update(self):
-        """Mise à jour de la logique du jeu."""
-        if self.new_game:  # Si c'est une nouvelle partie
-            self.new_game = False  # Désactive le statut de nouvelle partie
+    def update_menu(self):
+        if pyxel.btnp(pyxel.KEY_DOWN):
+            self.menu_index = (self.menu_index + 1) % len(self.menu_options)
+        if pyxel.btnp(pyxel.KEY_UP):
+            self.menu_index = (self.menu_index - 1) % len(self.menu_options)
+        if pyxel.btnp(pyxel.KEY_RETURN):
+            choix = self.menu_options[self.menu_index]
+            if choix == "Jouer":
+                self.game_state = "Jouer"
+            elif choix == "Aide":
+                self.game_state = "Aide"
+            elif choix == "Quitter":
+                pyxel.quit()
+
+    def update_help(self):
+        if pyxel.btnp(pyxel.KEY_END) or pyxel.btnp(pyxel.KEY_Q):
+            self.game_state = "menu"
+
+    def update_game(self):
+        if self.new_game:
+            self.new_game = False
 
         self.balles.tirer()
         self.balles.update()
 
         if pyxel.btnp(pyxel.KEY_V):
-            self.vaisseau.perte_vies()  # Simule une collision pour tester la perte de vie
+            self.vaisseau.perte_vies()
 
         for ennemi in self.ennemis:
             ennemi.deplacements()
@@ -290,15 +305,96 @@ class Game_on:
                 self.vaisseau.score += 1
                 ennemi.in_life = False
 
-        self.vaisseau.mouvements_normaux()  # Met à jour les déplacements du vaisseau
+        self.vaisseau.mouvements_normaux()
 
-    def draw(self):
-        """Dessine les éléments à l'écran."""
-        pyxel.cls(0)  # Efface l'écran avec une couleur noire
+        if self.vaisseau.vies <= 0:
+            self.game_state = "game_over"
+
+    def update_game_over(self):
+        if pyxel.btnp(pyxel.KEY_DOWN):
+            self.game_over_index = (self.game_over_index + 1) % len(self.game_over_options)
+        if pyxel.btnp(pyxel.KEY_UP):
+            self.game_over_index = (self.game_over_index - 1) % len(self.game_over_options)
+        if pyxel.btnp(pyxel.KEY_RETURN):
+            choix = self.game_over_options[self.game_over_index]
+            if choix == "Rejouer":
+                self.reset_game()
+                self.game_state = "Jouer"
+            elif choix == "Quitter":
+                pyxel.quit()
+
+    def reset_game(self):
+        self.vaisseau = Vaisseau(self.lh[0] // 2, self.lh[1] * 3 // 4)
+        self.ennemis = [Alien(self.lh[0], self.lh[1]) for _ in range(10)]
+        self.balles = Balles(self.vaisseau)
+        self.new_game = True
+
+    def update(self):
+        if self.game_state == "menu":
+            self.update_menu()
+        elif self.game_state == "Aide":
+            self.update_help()
+        elif self.game_state == "Jouer":
+            self.update_game()
+        elif self.game_state == "game_over":
+            self.update_game_over()
+
+    def draw_menu(self):
+        pyxel.cls(0)
+        pyxel.text(40, 40, "MENU", 10)
+        index = 0
+        for option in self.menu_options:
+            if index == self.menu_index:
+                color = 10
+            else:
+                color = 7
+            pyxel.text(40, 60 + index * 10, option, color)
+            index += 1
+        pyxel.text(10, 140, "Utilisez fleches & Entree", 5)
+
+    def draw_help(self):
+        pyxel.cls(0)
+        pyxel.text(10, 10, "AIDE :", 7)
+        pyxel.text(10, 30, "- Utilisez les fleches", 7)
+        pyxel.text(10, 40, "pour deplacer", 7)
+        pyxel.text(10, 50, "- Evitez ennemis", 7)
+        pyxel.text(10, 60, "et pieges", 7)
+        pyxel.text(10, 70, "- Ramassez les 3 cles", 7)
+        pyxel.text(10, 80, "pour ouvrir la porte.", 7)
+        pyxel.text(10, 90, "Les serrures sont aux", 7)
+        pyxel.text(10, 100, "3 coins du plan.", 7)
+        pyxel.text(10, 110, "Attention : pieges caches!", 7)
+        pyxel.text(10, 130, "Appuyez sur Q", 5)
+        pyxel.text(10, 140, "pour revenir", 5)
+
+    def draw_game(self):
         self.draw_fond()
         self.vaisseau.draw_vaisseau()
         for ennemi in self.ennemis:
             ennemi.draw_alien()
         self.balles.draw_munitions()
 
-Game_on(213, 213)
+    def draw_game_over(self):
+        pyxel.cls(0)
+        pyxel.text(45, 50, "GAME OVER", pyxel.frame_count % 16)
+        index = 0
+        for option in self.game_over_options:
+            if index == self.game_over_index:
+                color = 10
+            else:
+                color = 7
+            pyxel.text(40, 80 + index * 10, option, color)
+            index += 1
+        pyxel.text(10, 140, "Utilisez fleches & Entree", 5)
+
+    def draw(self):
+        if self.game_state == "menu":
+            self.draw_menu()
+        elif self.game_state == "Aide":
+            self.draw_help()
+        elif self.game_state == "Jouer":
+            self.draw_game()
+        elif self.game_state == "game_over":
+            self.draw_game_over()
+
+Game_on(213, 200)
