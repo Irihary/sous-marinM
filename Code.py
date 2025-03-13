@@ -181,7 +181,7 @@ class Alien :
 
         # Attributs lies a l'etat de l'alien
         self.in_life = True        
-        self.coeurs = 3
+        self.coeurs = 1.17
         self.touched = False
 
         # Attributs lies aux mouvments de l'alien
@@ -219,7 +219,7 @@ class Game_on:
     def __init__(self, l: int, h: int) -> None:
         self.lh = (l, h)
         self.game_state = "menu"
-        self.menu_options = ["Jouer", "Survie", "Aide", "Quitter"]  # Ajout du mode "Survie"
+        self.menu_options = ["Jouer", "Aide", "Quitter"]
         self.menu_index = 0
         self.game_over_options = ["Rejouer", "Quitter"]
         self.game_over_index = 0
@@ -229,7 +229,6 @@ class Game_on:
         self.balles = Balles(self.vaisseau)
 
         self.level = 1
-        self.vague = 1  # Ajout d'un compteur de vagues pour le mode survie
 
         pyxel.init(l, h, title="Sous-marin?", fps=30, quit_key=pyxel.KEY_ESCAPE)
         pyxel.load("6.pyxres")
@@ -241,14 +240,13 @@ class Game_on:
         all_crossed = all(ennemi.coordonnees[1] > pyxel.height for ennemi in self.ennemis)
 
         if all_crossed:
-            # Augmente le niveau et la vague
+            # Augmente le niveau
             self.level += 1
-            self.vague += 1
-            # Génère une nouvelle vague d'ennemis avec des cœurs et une vitesse augmentés
-            self.ennemis = [Alien(self.lh[0], self.lh[1]) for _ in range(10 + self.vague * 2)]  # Plus d'ennemis à chaque vague
+            # Génère une nouvelle vague d'ennemis avec des cœurs augmentés
+            self.ennemis = [Alien(self.lh[0], self.lh[1]) for _ in range(10)]
             for ennemi in self.ennemis:
-                ennemi.coeurs = ennemi.coeurs * (1 + self.vague * 0.2)  # Augmentation des cœurs
-                ennemi.vitesse = ennemi.vitesse * (1 + self.vague * 0.1)  # Augmentation de la vitesse
+                ennemi.coeurs = int(ennemi.coeurs * 1.23)
+                ennemi.vitesse = ennemi.vitesse * 1.35
 
     def draw_fond(self) -> None:
         """Dessine le fond étoilé du jeu."""
@@ -260,10 +258,18 @@ class Game_on:
             pyxel.pset(x, y, couleur)
 
     def collision(self, vaisseau: Vaisseau, ennemi: Alien) -> bool:
-        if (ennemi.touched or not ennemi.in_life) and vaisseau.in_life :
+        """Vérifie les collisions entre le vaisseau et les aliens."""
+        if ennemi.touched and vaisseau.in_life:
             if (abs(vaisseau.coordonnees[0] - ennemi.coordonnees[0]) < 10) and (abs(vaisseau.coordonnees[1] - ennemi.coordonnees[1]) < 9):
-                if pyxel.btn(pyxel.KEY_R) :
-                    vaisseau.vies += 1
+                if pyxel.btn(pyxel.KEY_R):
+                    vaisseau.vies += 2
+                    vaisseau.score += 0.5
+                    ennemi.coeurs -= 1  # L'alien perd une vie
+                    if ennemi.coeurs <= 0:
+                        ennemi.in_life = False  # L'alien meurt
+                    ennemi.touched = False
+                    return True
+
         if not ennemi.touched and (ennemi.in_life and vaisseau.in_life):
             if (abs(vaisseau.coordonnees[0] - ennemi.coordonnees[0]) < 10) and (abs(vaisseau.coordonnees[1] - ennemi.coordonnees[1]) < 9):
                 ennemi.touched = True
@@ -297,12 +303,10 @@ class Game_on:
             self.menu_index = (self.menu_index - 1) % len(self.menu_options)
         if pyxel.btnp(pyxel.KEY_RETURN):
             choix = self.menu_options[self.menu_index]
-            if choix == "Quitter":
-                pyxel.quit()
-            else:
+            if choix != "Quitter":
                 self.game_state = choix
-                if choix == "Survie":
-                    self.reset_game()  # Réinitialise le jeu pour le mode survie
+            else:
+                pyxel.quit()
 
     def go_back(self):
         if pyxel.btnp(pyxel.KEY_B):
@@ -349,14 +353,13 @@ class Game_on:
         self.ennemis = [Alien(self.lh[0], self.lh[1]) for _ in range(10)]
         self.balles = Balles(self.vaisseau)
         self.level = 1
-        self.vague = 1  # Réinitialise le compteur de vagues
 
     def update(self):
         if self.game_state == "menu":
             self.update_menu()
         elif self.game_state == "Aide":
             self.go_back()
-        elif self.game_state == "Jouer" or self.game_state == "Survie":
+        elif self.game_state == "Jouer":
             self.update_game()
         elif self.game_state == "game_over":
             self.update_game_over()
@@ -392,9 +395,6 @@ class Game_on:
         for ennemi in self.ennemis:
             ennemi.draw_alien()
         self.balles.draw_munitions()
-        # Affiche le numéro de la vague en mode survie
-        if self.game_state == "Survie":
-            pyxel.text(10, 10, f"Vague : {self.vague}", 7)
 
     def draw_game_over(self):
         pyxel.text(self.lh[0] // 2 - 16, self.lh[1] // 2, "GAME OVER", pyxel.frame_count % 16)
@@ -412,7 +412,7 @@ class Game_on:
             self.draw_menu()
         elif self.game_state == "Aide":
             self.draw_help()
-        elif self.game_state == "Jouer" or self.game_state == "Survie":
+        elif self.game_state == "Jouer":
             self.draw_game()
         elif self.game_state == "game_over":
             self.draw_game_over()
