@@ -125,8 +125,10 @@ class Balles:
     def tirer(self) -> None :
         """Ajoute de nouveaux projectiles à la file pour les canons externes et doubles."""
         if pyxel.btnp(pyxel.KEY_F):
+        if pyxel.btnp(pyxel.KEY_F):
             self.canons_externes.enqueue([self.vaisseau.coordonnees[0] - 6, self.vaisseau.coordonnees[1] - 12])
             self.canons_externes.enqueue([self.vaisseau.coordonnees[0] + 5, self.vaisseau.coordonnees[1] - 12])
+        if pyxel.btnp(pyxel.KEY_Q):
         if pyxel.btnp(pyxel.KEY_Q):
             self.canons_doubles.enqueue([self.vaisseau.coordonnees[0] - 1, self.vaisseau.coordonnees[1] - 10])
             self.canons_doubles.enqueue([self.vaisseau.coordonnees[0] + 9, self.vaisseau.coordonnees[1] - 10])
@@ -213,6 +215,7 @@ class Alien :
         if self.coeurs < 0 :
             self.in_life = False
        
+
 
 
 class Game_on:
@@ -306,6 +309,7 @@ class Game_on:
 
     def go_back(self):
         if pyxel.btnp(pyxel.KEY_B):
+        if pyxel.btnp(pyxel.KEY_B):
             self.game_state = "menu"
 
     def update_game(self):
@@ -321,6 +325,9 @@ class Game_on:
                 ennemi.in_life = False
 
         self.vaisseau.mouvements_normaux()
+
+        # Vérifie si tous les aliens ont traversé l'écran pour générer une nouvelle vague
+        self.update_ennemi()
 
         # Vérifie si tous les aliens ont traversé l'écran pour générer une nouvelle vague
         self.update_ennemi()
@@ -362,16 +369,33 @@ class Game_on:
         self.draw_fond()
         pyxel.text(self.lh[0] // 6, self.lh[1] // 7 * 2, "WELCOME CAPTAIN !", 3)
         curseur = 0
+        self.draw_fond()
+        pyxel.text(self.lh[0] // 6, self.lh[1] // 7 * 2, "WELCOME CAPTAIN !", 3)
+        curseur = 0
         for option in self.menu_options:
+            if curseur == self.menu_index:
+                color = 8
             if curseur == self.menu_index:
                 color = 8
             else:
                 color = 7
             pyxel.text(self.lh[0] // 3, (self.lh[1] // 2) + curseur * 10, option, color)
             curseur += 1
+            pyxel.text(self.lh[0] // 3, (self.lh[1] // 2) + curseur * 10, option, color)
+            curseur += 1
 
     def draw_help(self):
         pyxel.cls(0)
+        pyxel.text(10, 10, "COMMANDES :", 5)
+        pyxel.text(10, 30, "- Se deplacer / Move :", 7)
+        pyxel.text(10, 40, "les fleches / the arrows.", 7)
+        pyxel.text(10, 50, "- Tirer / Shoot:", 7)
+        pyxel.text(10, 60, "Q: Canons magiques / Magic bullets", 7)
+        pyxel.text(10, 70, "F: Boules de feu / Fireballs", 7)
+        pyxel.text(10, 100, "- ASTUCES :", 5)
+        pyxel.text(10, 110, "Entrez en collision avec les ennemis", 7)
+        pyxel.text(10, 80, "- Revenir au menu / Go back to menu :", 7)
+        pyxel.text(10, 90, "B", 7)
         pyxel.text(10, 10, "COMMANDES :", 5)
         pyxel.text(10, 30, "- Se deplacer / Move :", 7)
         pyxel.text(10, 40, "les fleches / the arrows.", 7)
@@ -396,11 +420,17 @@ class Game_on:
     def draw_game_over(self):
         pyxel.text(self.lh[0] // 2 - 16, self.lh[1] // 2, "GAME OVER", pyxel.frame_count % 16)
         curseur = 0
+        pyxel.text(self.lh[0] // 2 - 16, self.lh[1] // 2, "GAME OVER", pyxel.frame_count % 16)
+        curseur = 0
         for option in self.game_over_options:
+            if curseur == self.game_over_index:
+                color = 8
             if curseur == self.game_over_index:
                 color = 8
             else:
                 color = 7
+            pyxel.text(self.lh[0] // 5 + 106 * curseur, self.lh[1] // 16 * 15, option, color)
+            curseur += 1
             pyxel.text(self.lh[0] // 5 + 106 * curseur, self.lh[1] // 16 * 15, option, color)
             curseur += 1
 
@@ -414,4 +444,5 @@ class Game_on:
         elif self.game_state == "game_over":
             self.draw_game_over()
 
+Game_on(213, 213)
 Game_on(213, 213)
