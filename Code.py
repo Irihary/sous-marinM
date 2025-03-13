@@ -131,7 +131,7 @@ class Balles:
             self.canons_doubles.enqueue([self.vaisseau.coordonnees[0] - 1, self.vaisseau.coordonnees[1] - 10])
             self.canons_doubles.enqueue([self.vaisseau.coordonnees[0] + 9, self.vaisseau.coordonnees[1] - 10])
 
-    def update(self):
+    def update(self) -> None :
         """Met à jour la position de tous les projectiles dans la file pour les canons externes et doubles."""
         # Met à jour les positions des projectiles dans canons_externes
         temp_externes = File()
@@ -151,7 +151,7 @@ class Balles:
                 temp_doubles.enqueue(projectile)
         self.canons_doubles = temp_doubles
 
-    def draw_munitions(self):
+    def draw_munitions(self) -> None :
         """Dessine les balles pour les canons externes et doubles."""
         # Dessine les projectiles dans canons_externes
         temp_externes = File()
@@ -219,7 +219,6 @@ class Vague :
 class Game_on:
     def __init__(self, l: int, h: int) -> None:
         self.lh = (l, h)
-        self.new_game = True
         self.game_state = "menu"  # Ajout de l'état initial du jeu
         self.menu_options = ["Jouer", "Aide", "Quitter"]
         self.menu_index = 0
@@ -284,18 +283,13 @@ class Game_on:
                 pyxel.quit()
 
     def update_help(self):
-        if pyxel.btnp(pyxel.KEY_END) or pyxel.btnp(pyxel.KEY_Q):
+        if pyxel.btnp(pyxel.KEY_LEFT) or pyxel.btnp(pyxel.KEY_Q):
             self.game_state = "menu"
 
     def update_game(self):
-        if self.new_game:
-            self.new_game = False
 
         self.balles.tirer()
         self.balles.update()
-
-        if pyxel.btnp(pyxel.KEY_V):
-            self.vaisseau.perte_vies()
 
         for ennemi in self.ennemis:
             ennemi.deplacements()
