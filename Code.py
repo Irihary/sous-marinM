@@ -322,10 +322,7 @@ class Game_on:
                 pyxel.quit()
 
     def reset_game(self):
-        self.vaisseau = Vaisseau(self.lh[0] // 2, self.lh[1] * 3 // 4)
-        self.ennemis = [Alien(self.lh[0], self.lh[1]) for _ in range(10)]
-        self.balles = Balles(self.vaisseau)
-        self.new_game = True
+        Game_on(self.lh[0],self.lh[1])
 
     def update(self):
         if self.game_state == "menu":
