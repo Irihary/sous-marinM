@@ -182,7 +182,7 @@ class Alien :
         # Attributs lies a l'etat de l'alien
         self.in_life = True        
         self.coeurs = 2
-        self.in_touch = False
+        self.touched = False
 
         # Attributs lies aux mouvments de l'alien
         self.direction = [0,0]
@@ -203,7 +203,9 @@ class Alien :
     def draw_alien(self) :
         if self.coeurs > 0 :
             pyxel.blt(self.coordonnees[0], self.coordonnees[1], 0, 16, 40, 16, 16, 5)
-        else :
+        if self.touched :
+            pyxel.blt(self.coordonnees[0], self.coordonnees[1], 0, 16, 56, 16, 16, 5)
+        if not self.in_life :
             pyxel.blt(self.coordonnees[0], self.coordonnees[1], 0, 0, 56, 16, 16, 5)
 
     def perte_vies(self) :
@@ -242,9 +244,9 @@ class Game_on:
             pyxel.pset(x, y, couleur)
 
     def collision(self, vaisseau: Vaisseau, ennemi: Alien) -> bool:
-        if not ennemi.in_touch and (ennemi.in_life and vaisseau.in_life):
+        if not ennemi.touched and (ennemi.in_life and vaisseau.in_life):
             if (abs(vaisseau.coordonnees[0] - ennemi.coordonnees[0]) < 10) and (abs(vaisseau.coordonnees[1] - ennemi.coordonnees[1]) < 9):
-                ennemi.in_touch = True
+                ennemi.touched = True
                 vaisseau.justtouched = True
                 return True
 

@@ -20,6 +20,11 @@ Vous et votre équipe étiez les heureux élus de Mlon Eusk pour être les premi
 Des modifications ont été réalisés sur votre vaisseau pour qu'il puisse se protéger en cas d'attaque, mais combien de temps survivrez-vous ? 
 Comment finirez-vous ?
 
+# Commandes
+
+- Utilisez les flèches pour vous déplacer.
+- Tirez avec A et Q.
+
 # Développeurs
 
 Deux élèves de terminale en spés maths et NSI :  
