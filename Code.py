@@ -258,6 +258,10 @@ class Game_on:
             pyxel.pset(x, y, couleur)
 
     def collision(self, vaisseau: Vaisseau, ennemi: Alien) -> bool:
+        if (ennemi.touched or not ennemi.in_life) and vaisseau.in_life :
+            if (abs(vaisseau.coordonnees[0] - ennemi.coordonnees[0]) < 10) and (abs(vaisseau.coordonnees[1] - ennemi.coordonnees[1]) < 9):
+                if pyxel.btn(pyxel.KEY_R) :
+                    vaisseau.vies += 1
         if not ennemi.touched and (ennemi.in_life and vaisseau.in_life):
             if (abs(vaisseau.coordonnees[0] - ennemi.coordonnees[0]) < 10) and (abs(vaisseau.coordonnees[1] - ennemi.coordonnees[1]) < 9):
                 ennemi.touched = True
