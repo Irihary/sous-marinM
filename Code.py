@@ -181,7 +181,7 @@ class Alien :
 
         # Attributs lies a l'etat de l'alien
         self.in_life = True        
-        self.coeurs = 6
+        self.coeurs = 3
         self.touched = False
 
         # Attributs lies aux mouvments de l'alien
@@ -218,9 +218,7 @@ class Alien :
 class Game_on:
     def __init__(self, l: int, h: int) -> None:
         self.lh = (l, h)
-
-        self.game_state = "menu"  
-        self.past_game_state = None
+        self.game_state = "menu"
         self.menu_options = ["Jouer", "Aide", "Quitter"]
         self.menu_index = 0
         self.game_over_options = ["Rejouer", "Quitter"]
@@ -236,7 +234,21 @@ class Game_on:
         pyxel.load("6.pyxres")
         pyxel.run(self.update, self.draw)
 
-    def draw_fond(self) -> None :
+    def update_ennemi(self):
+        """Génère une nouvelle vague d'aliens ennemis si tous les aliens ont traversé l'écran."""
+        # Vérifie si tous les aliens ont traversé l'écran
+        all_crossed = all(ennemi.coordonnees[1] > pyxel.height for ennemi in self.ennemis)
+
+        if all_crossed:
+            # Augmente le niveau
+            self.level += 1
+            # Génère une nouvelle vague d'ennemis avec des cœurs augmentés
+            self.ennemis = [Alien(self.lh[0], self.lh[1]) for _ in range(10)]
+            for ennemi in self.ennemis:
+                ennemi.coeurs = ennemi.coeurs * 1.23
+                ennemi.vitesse = ennemi.vitesse * 1.35
+
+    def draw_fond(self) -> None:
         """Dessine le fond étoilé du jeu."""
         pyxel.cls(0)
         for _ in range(100):
@@ -273,7 +285,6 @@ class Game_on:
         return False
 
     def update_menu(self):
-        self.past_game_state = self.menu_options[self.menu_index]
         if pyxel.btnp(pyxel.KEY_DOWN):
             self.menu_index = (self.menu_index + 1) % len(self.menu_options)
         if pyxel.btnp(pyxel.KEY_UP):
@@ -282,15 +293,14 @@ class Game_on:
             choix = self.menu_options[self.menu_index]
             if choix != "Quitter":
                 self.game_state = choix
-            else :
+            else:
                 pyxel.quit()
 
     def go_back(self):
-        if pyxel.btnp(pyxel.KEY_B) :
+        if pyxel.btnp(pyxel.KEY_B):
             self.game_state = "menu"
 
     def update_game(self):
-
         self.balles.tirer()
         self.balles.update()
 
@@ -303,6 +313,9 @@ class Game_on:
                 ennemi.in_life = False
 
         self.vaisseau.mouvements_normaux()
+
+        # Vérifie si tous les aliens ont traversé l'écran pour générer une nouvelle vague
+        self.update_ennemi()
 
         if self.vaisseau.vies <= 0:
             self.game_state = "game_over"
@@ -324,6 +337,7 @@ class Game_on:
         self.vaisseau = Vaisseau(self.lh[0] // 2, self.lh[1] * 3 // 4)
         self.ennemis = [Alien(self.lh[0], self.lh[1]) for _ in range(10)]
         self.balles = Balles(self.vaisseau)
+        self.level = 1
 
     def update(self):
         if self.game_state == "menu":
@@ -337,14 +351,14 @@ class Game_on:
 
     def draw_menu(self):
         self.draw_fond()
-        pyxel.text(self.lh[0]//6, self.lh[1] // 7*2, "WELCOME CAPTAIN !", 3)
+        pyxel.text(self.lh[0] // 6, self.lh[1] // 7 * 2, "WELCOME CAPTAIN !", 3)
         curseur = 0
         for option in self.menu_options:
             if curseur == self.menu_index:
                 color = 8
             else:
                 color = 7
-            pyxel.text(self.lh[0]//3, (self.lh[1] // 2) + curseur * 10, option, color)
+            pyxel.text(self.lh[0] // 3, (self.lh[1] // 2) + curseur * 10, option, color)
             curseur += 1
 
     def draw_help(self):
@@ -354,7 +368,7 @@ class Game_on:
         pyxel.text(10, 40, "les fleches / the arrows.", 7)
         pyxel.text(10, 50, "- Tirer / Shoot:", 7)
         pyxel.text(10, 60, "Q: Canons magiques / Magic bullets", 7)
-        pyxel.text(10, 70, "F: Boules de feu / Fireballs",7)
+        pyxel.text(10, 70, "F: Boules de feu / Fireballs", 7)
         pyxel.text(10, 100, "- ASTUCES :", 5)
         pyxel.text(10, 110, "Entrez en collision avec les ennemis", 7)
         pyxel.text(10, 80, "- Revenir au menu / Go back to menu :", 7)
@@ -368,7 +382,7 @@ class Game_on:
         self.balles.draw_munitions()
 
     def draw_game_over(self):
-        pyxel.text(self.lh[0] // 2 - 16, self.lh[1]//2, "GAME OVER", pyxel.frame_count % 16)
+        pyxel.text(self.lh[0] // 2 - 16, self.lh[1] // 2, "GAME OVER", pyxel.frame_count % 16)
         curseur = 0
         for option in self.game_over_options:
             if curseur == self.game_over_index:
@@ -388,4 +402,4 @@ class Game_on:
         elif self.game_state == "game_over":
             self.draw_game_over()
 
-Game_on(213, 200)
+Game_on(213, 213)
