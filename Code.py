@@ -369,14 +369,14 @@ class Game_on:
 
     def draw_game_over(self):
         pyxel.text(self.lh[0] // 2 - 16, self.lh[1]//2, "GAME OVER", pyxel.frame_count % 16)
-        index = 0
+        curseur = 0
         for option in self.game_over_options:
-            if index == self.game_over_index:
-                color = 10
+            if curseur == self.game_over_index:
+                color = 8
             else:
                 color = 7
-            pyxel.text(40, 80 + index * 10, option, color)
-            index += 1
+            pyxel.text(self.lh[0] // 5 + 106 * curseur, self.lh[1] // 16 * 15, option, color)
+            curseur += 1
 
     def draw(self):
         if self.game_state == "menu":
