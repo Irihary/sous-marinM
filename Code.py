@@ -124,10 +124,10 @@ class Balles:
 
     def tirer(self) -> None :
         """Ajoute de nouveaux projectiles à la file pour les canons externes et doubles."""
-        if pyxel.btnp(pyxel.KEY_Q):
+        if pyxel.btnp(pyxel.KEY_F):
             self.canons_externes.enqueue([self.vaisseau.coordonnees[0] - 6, self.vaisseau.coordonnees[1] - 12])
             self.canons_externes.enqueue([self.vaisseau.coordonnees[0] + 5, self.vaisseau.coordonnees[1] - 12])
-        if pyxel.btnp(pyxel.KEY_A):
+        if pyxel.btnp(pyxel.KEY_Q):
             self.canons_doubles.enqueue([self.vaisseau.coordonnees[0] - 1, self.vaisseau.coordonnees[1] - 10])
             self.canons_doubles.enqueue([self.vaisseau.coordonnees[0] + 9, self.vaisseau.coordonnees[1] - 10])
 
@@ -213,10 +213,7 @@ class Alien :
         if self.coeurs < 0 :
             self.in_life = False
        
-class Vague :
-    """Cree differentes vagues d'ennemis"""
-    def __init__(self, level: int) :
-        self.niveau = level
+
 
 class Game_on:
     def __init__(self, l: int, h: int) -> None:
@@ -232,6 +229,8 @@ class Game_on:
         self.vaisseau = Vaisseau(l // 2, h * 3 // 4)
         self.ennemis = [Alien(l, h) for _ in range(10)]
         self.balles = Balles(self.vaisseau)
+
+        self.level = 1
 
         pyxel.init(l, h, title="Sous-marin?", fps=30, quit_key=pyxel.KEY_ESCAPE)
         pyxel.load("6.pyxres")
@@ -322,7 +321,9 @@ class Game_on:
                 pyxel.quit()
 
     def reset_game(self):
-        Game_on(self.lh[0],self.lh[1])
+        self.vaisseau = Vaisseau(self.lh[0] // 2, self.lh[1] * 3 // 4)
+        self.ennemis = [Alien(self.lh[0], self.lh[1]) for _ in range(10)]
+        self.balles = Balles(self.vaisseau)
 
     def update(self):
         if self.game_state == "menu":
@@ -335,29 +336,29 @@ class Game_on:
             self.update_game_over()
 
     def draw_menu(self):
-        pyxel.cls(0)
-        pyxel.text(40, 40, "MENU", 10)
-        index = 0
+        self.draw_fond()
+        pyxel.text(self.lh[0]//6, self.lh[1] // 7*2, "WELCOME CAPTAIN !", 3)
+        curseur = 0
         for option in self.menu_options:
-            if index == self.menu_index:
-                color = 10
+            if curseur == self.menu_index:
+                color = 8
             else:
                 color = 7
-            pyxel.text(40, 60 + index * 10, option, color)
-            index += 1
-        pyxel.text(10, 140, "Utilisez fleches & Entree", 5)
+            pyxel.text(self.lh[0]//3, (self.lh[1] // 2) + curseur * 10, option, color)
+            curseur += 1
 
     def draw_help(self):
         pyxel.cls(0)
-        pyxel.text(10, 10, "COMMANDES :", 7)
-        pyxel.text(10, 30, "- Se déplacer :", 7)
-        pyxel.text(10, 40, "les flèches", 7)
-        pyxel.text(10, 50, "- Tirer :", 7)
-        pyxel.text(10, 60, "A & Q", 7)
-        pyxel.text(10, 70, "- ASTUCES :", 7)
-        pyxel.text(10, 80, "Entrez en collision avec les ennemis", 7)
-        pyxel.text(10, 90, "- Revenir :", 7)
-        pyxel.text(10, 100, "B", 7)
+        pyxel.text(10, 10, "COMMANDES :", 5)
+        pyxel.text(10, 30, "- Se deplacer / Move :", 7)
+        pyxel.text(10, 40, "les fleches / the arrows.", 7)
+        pyxel.text(10, 50, "- Tirer / Shoot:", 7)
+        pyxel.text(10, 60, "Q: Canons magiques / Magic bullets", 7)
+        pyxel.text(10, 70, "F: Boules de feu / Fireballs",7)
+        pyxel.text(10, 100, "- ASTUCES :", 5)
+        pyxel.text(10, 110, "Entrez en collision avec les ennemis", 7)
+        pyxel.text(10, 80, "- Revenir au menu / Go back to menu :", 7)
+        pyxel.text(10, 90, "B", 7)
 
     def draw_game(self):
         self.draw_fond()
