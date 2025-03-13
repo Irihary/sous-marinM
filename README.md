@@ -1,4 +1,4 @@
-# **Sous-marin malgache**
+# **Sous-marinM?**
 
 # Description du projet
 
@@ -18,13 +18,11 @@ Vous et votre équipe étiez les heureux élus de Mlon Eusk pour être les premi
 Des modifications ont été réalisées sur votre vaisseau pour qu'il puisse se protéger en cas d'attaque, mais combien de temps survivrez-vous ?
 Comment finirez-vous ?
 
-# Nouveautés du jeu
-
-**Mode Survie** : Affrontez des vagues d'ennemis de plus en plus difficiles. Les ennemis deviennent plus résistants et plus rapides à chaque vague.
+# Caractéristiques du jeu
 
 **Système de vagues** : Après chaque vague, de nouveaux ennemis apparaissent avec des statistiques améliorées.
 
-**Extraction d'énergie** : Utilisez la touche R pour extraire de l'énergie des ennemis touchés et regagner des vies.
+**Mode arcade / infini** : Le jeu n'a pas de fin, à moins que vous alliez assez loin ?
 
 # Commandes
 
@@ -40,23 +38,13 @@ Comment finirez-vous ?
 
 **Retour au menu** : Appuyez sur B pour revenir au menu principal.
 
-# Développeurs
+# Requirements
 
-Deux élèves de terminale en spécialités Mathématiques et NSI :
+Le projet d'origine téléchargé depuis GitLab.
 
-**RANDRIAKOTONIRINA Irihary Rasolonjatovo**
+Les modules Python3 et Pyxel installés et utilisables.
 
-**KOFFI Yao Kaleb Ephrem**
-
-# Comment jouer
-
-Téléchargez le projet depuis GitLab.
-
-Assurez-vous d'avoir Python 3 et Pyxel installés.
-
-Exécutez le fichier principal main.py pour lancer le jeu.
-
-Utilisez les commandes ci-dessus pour survivre le plus longtemps possible.
+Un clavier.
 
 # Objectif
 
@@ -66,4 +54,15 @@ Survivez le plus longtemps possible en affrontant des vagues d'ennemis de plus e
 
 Méfiez-vous ! Les ennemis apprennent de vos attaques et deviennent plus résistants à chaque vague.
 Soyez stratégique et utilisez vos ressources avec parcimonie pour survivre.
+
+# Développeurs
+
+Deux élèves de terminale en spécialités Mathématiques et NSI :
+
+**RANDRIAKOTONIRINA Irihary Rasolonjatovo**
+**KOFFI Yao Kaleb Ephrem**
+
+# Licence ©
+[Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)](https://creativecommons.org/licenses/by-nc-nd/4.0/).
+
 

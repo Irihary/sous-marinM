@@ -233,7 +233,7 @@ class Game_on:
 
         self.level = 1
 
-        pyxel.init(l, h, title="Sous-marin?", fps=30, quit_key=pyxel.KEY_ESCAPE)
+        pyxel.init(l, h, title="Sous-marinM?", fps=30, quit_key=pyxel.KEY_ESCAPE)
         pyxel.load("6.pyxres")
         pyxel.run(self.update, self.draw)
 
