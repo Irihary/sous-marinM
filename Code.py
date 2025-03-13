@@ -312,6 +312,9 @@ class Game_on:
         self.balles.tirer()
         self.balles.update()
 
+        # Supprime les aliens morts de la liste
+        self.ennemis = [ennemi for ennemi in self.ennemis if ennemi.in_life]
+
         for ennemi in self.ennemis:
             ennemi.deplacements()
             if self.collision(self.vaisseau, ennemi):
