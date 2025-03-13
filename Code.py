@@ -181,7 +181,7 @@ class Alien :
 
         # Attributs lies a l'etat de l'alien
         self.in_life = True        
-        self.coeurs = 2
+        self.coeurs = 6
         self.touched = False
 
         # Attributs lies aux mouvments de l'alien
@@ -221,7 +221,9 @@ class Vague :
 class Game_on:
     def __init__(self, l: int, h: int) -> None:
         self.lh = (l, h)
-        self.game_state = "menu"  # Ajout de l'état initial du jeu
+
+        self.game_state = "menu"  
+        self.past_game_state = None
         self.menu_options = ["Jouer", "Aide", "Quitter"]
         self.menu_index = 0
         self.game_over_options = ["Rejouer", "Quitter"]
@@ -235,7 +237,8 @@ class Game_on:
         pyxel.load("6.pyxres")
         pyxel.run(self.update, self.draw)
 
-    def draw_fond(self) -> None:
+    def draw_fond(self) -> None :
+        """Dessine le fond étoilé du jeu."""
         pyxel.cls(0)
         for _ in range(100):
             x = random.randint(0, pyxel.width - 1)
@@ -271,21 +274,20 @@ class Game_on:
         return False
 
     def update_menu(self):
+        self.past_game_state = self.menu_options[self.menu_index]
         if pyxel.btnp(pyxel.KEY_DOWN):
             self.menu_index = (self.menu_index + 1) % len(self.menu_options)
         if pyxel.btnp(pyxel.KEY_UP):
             self.menu_index = (self.menu_index - 1) % len(self.menu_options)
         if pyxel.btnp(pyxel.KEY_RETURN):
             choix = self.menu_options[self.menu_index]
-            if choix == "Jouer":
-                self.game_state = "Jouer"
-            elif choix == "Aide":
-                self.game_state = "Aide"
-            elif choix == "Quitter":
+            if choix != "Quitter":
+                self.game_state = choix
+            else :
                 pyxel.quit()
 
-    def update_help(self):
-        if pyxel.btnp(pyxel.KEY_LEFT) or pyxel.btnp(pyxel.KEY_Q):
+    def go_back(self):
+        if pyxel.btnp(pyxel.KEY_B) :
             self.game_state = "menu"
 
     def update_game(self):
@@ -329,7 +331,7 @@ class Game_on:
         if self.game_state == "menu":
             self.update_menu()
         elif self.game_state == "Aide":
-            self.update_help()
+            self.go_back()
         elif self.game_state == "Jouer":
             self.update_game()
         elif self.game_state == "game_over":
@@ -350,18 +352,15 @@ class Game_on:
 
     def draw_help(self):
         pyxel.cls(0)
-        pyxel.text(10, 10, "AIDE :", 7)
-        pyxel.text(10, 30, "- Utilisez les fleches", 7)
-        pyxel.text(10, 40, "pour deplacer", 7)
-        pyxel.text(10, 50, "- Evitez ennemis", 7)
-        pyxel.text(10, 60, "et pieges", 7)
-        pyxel.text(10, 70, "- Ramassez les 3 cles", 7)
-        pyxel.text(10, 80, "pour ouvrir la porte.", 7)
-        pyxel.text(10, 90, "Les serrures sont aux", 7)
-        pyxel.text(10, 100, "3 coins du plan.", 7)
-        pyxel.text(10, 110, "Attention : pieges caches!", 7)
-        pyxel.text(10, 130, "Appuyez sur Q", 5)
-        pyxel.text(10, 140, "pour revenir", 5)
+        pyxel.text(10, 10, "COMMANDES :", 7)
+        pyxel.text(10, 30, "- Se déplacer :", 7)
+        pyxel.text(10, 40, "les flèches", 7)
+        pyxel.text(10, 50, "- Tirer :", 7)
+        pyxel.text(10, 60, "A & Q", 7)
+        pyxel.text(10, 70, "- ASTUCES :", 7)
+        pyxel.text(10, 80, "Entrez en collision avec les ennemis", 7)
+        pyxel.text(10, 90, "- Revenir :", 7)
+        pyxel.text(10, 100, "B", 7)
 
     def draw_game(self):
         self.draw_fond()
@@ -371,8 +370,7 @@ class Game_on:
         self.balles.draw_munitions()
 
     def draw_game_over(self):
-        pyxel.cls(0)
-        pyxel.text(45, 50, "GAME OVER", pyxel.frame_count % 16)
+        pyxel.text(self.lh[0] // 2 - 16, self.lh[1]//2, "GAME OVER", pyxel.frame_count % 16)
         index = 0
         for option in self.game_over_options:
             if index == self.game_over_index:
@@ -381,7 +379,6 @@ class Game_on:
                 color = 7
             pyxel.text(40, 80 + index * 10, option, color)
             index += 1
-        pyxel.text(10, 140, "Utilisez fleches & Entree", 5)
 
     def draw(self):
         if self.game_state == "menu":
