@@ -30,9 +30,8 @@ Comment finirez-vous ?
 
 **Tirer** :
 
-**Q** : Canons magiques.
-
-**F** : Boules de feu.
+- **Q** : Canons magiques.
+- **F** : Boules de feu.
 
 **Extraire de l'énergie** : Appuyez sur R lorsque vous êtes proche d'un ennemi touché pour regagner des vies.
 
