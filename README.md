@@ -50,19 +50,19 @@ Un clavier.
 
 Survivez le plus longtemps possible en affrontant des vagues d'ennemis de plus en plus puissantes. Extrayez leur énergie pour augmenter vos chances de survie et atteignez le meilleur score !
 
-# Avertissement
-
 Méfiez-vous ! Les ennemis apprennent de vos attaques et deviennent plus résistants à chaque vague.
-Soyez stratégique et utilisez vos ressources avec parcimonie pour survivre.
+Soyez stratégique et utilisez vos ressources à bon escient pour survivre.
 
 # Développeurs
 
 Deux élèves de terminale en spécialités Mathématiques et NSI :
 
 **RANDRIAKOTONIRINA Irihary Rasolonjatovo**
+
 **KOFFI Yao Kaleb Ephrem**
 
 # Licence ©
+
 [Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)](https://creativecommons.org/licenses/by-nc-nd/4.0/).
 
 
