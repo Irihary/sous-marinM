@@ -2,10 +2,10 @@
 
 # Description du projet
 
-Réaliser un jeu en deux dimensions avec un fichier pyxres unique prédéfini (cf. 6.pyxres).
-Le jeu doit se jouer sur un écran en 256 x 256 pyxels (au maximum).
-Le fichier pyxres ne doit pas être modifié, sauf concernant les sons et la musique.
-Le jeu devra être développé sur GitLab en mode public pour permettre un suivi optimal.
+- Réaliser un jeu en deux dimensions avec un fichier pyxres unique prédéfini (cf. 6.pyxres).
+- Le jeu doit se jouer sur un écran en 256 x 256 pyxels (au maximum).
+- Le fichier pyxres ne doit pas être modifié, sauf concernant les sons et la musique.
+- Le jeu devra être développé sur GitLab en mode public pour permettre un suivi optimal.
 
 # Description du jeu
 
@@ -57,9 +57,9 @@ Soyez stratégique et utilisez vos ressources à bon escient pour survivre.
 
 Deux élèves de terminale en spécialités Mathématiques et NSI :
 
-**RANDRIAKOTONIRINA Irihary Rasolonjatovo**
+- **RANDRIAKOTONIRINA Irihary Rasolonjatovo**
 
-**KOFFI Yao Kaleb Ephrem**
+- **KOFFI Yao Kaleb Ephrem**
 
 # Licence ©
 
