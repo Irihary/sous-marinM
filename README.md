@@ -56,7 +56,7 @@ Soyez stratégique et utilisez vos ressources à bon escient pour survivre.
 
 Deux élèves de terminale en spécialités Mathématiques et NSI :
 
-- [RANDRIAKOTONIRINA Irihary Rasolonjatovo](https://gitlab.com/irihary.randriakotonirina)
+- **[RANDRIAKOTONIRINA Irihary Rasolonjatovo](https://gitlab.com/irihary.randriakotonirina)**
 
 - **[KOFFI Yao Kaleb Ephrem](https://gitlab.com/yao.koffi)**
 
